@@ -1,101 +1,197 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // 1. Mobile Navigation
-  const menuButton = document.querySelector(".menu-toggle");
-  const navigation = document.querySelector(".main-nav");
+  // 1. Navbar Scroll Effect
+  const navbar = document.querySelector(".mary");
 
-  if (menuButton && navigation) {
-    menuButton.addEventListener("click", () => {
-      const isOpen = navigation.classList.toggle("open");
+  window.addEventListener("scroll", () => {
+    if (window.scrollY > 50) {
+      navbar.classList.add("scrolled");
+    } else {
+      navbar.classList.remove("scrolled");
+    }
+  });
 
-      menuButton.setAttribute("aria-expanded", String(isOpen));
+  // 2. Typing Animation
+  const typingText = document.querySelector(
+    ".banner-content h4:nth-of-type(2)",
+  );
 
-      menuButton.setAttribute(
-        "aria-label",
-        isOpen ? "Close navigation" : "Open navigation",
-      );
-    });
+  if (typingText) {
+    const words = [
+      "Creative Graphic Designer",
+      "Book Cover Designer",
+      "Visual Design Expert",
+      "Professional Designer",
+    ];
 
-    navigation.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        navigation.classList.remove("open");
+    let wordIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
 
-        menuButton.setAttribute("aria-expanded", "false");
+    function typeEffect() {
+      const currentWord = words[wordIndex];
 
-        menuButton.setAttribute("aria-label", "Open navigation");
-      });
-    });
+      typingText.textContent = currentWord.substring(0, charIndex);
+
+      if (!deleting) {
+        charIndex++;
+
+        if (charIndex > currentWord.length) {
+          deleting = true;
+          setTimeout(typeEffect, 1200);
+          return;
+        }
+      } else {
+        charIndex--;
+
+        if (charIndex < 0) {
+          deleting = false;
+          wordIndex = (wordIndex + 1) % words.length;
+          charIndex = 0;
+        }
+      }
+
+      setTimeout(typeEffect, deleting ? 45 : 90);
+    }
+
+    typeEffect();
   }
 
-  // 2. Scroll Progress Bar
-  const progressBar = document.querySelector(".scroll-progress");
+  // 3. Scroll Reveal Animation
+  const revealElements = document.querySelectorAll(
+    ".about-me, .what, .book-cover, .resume, .summary > div, .footer > div",
+  );
 
-  // 3. Back To Top Button
-  const topButton = document.querySelector(".back-to-top");
+  revealElements.forEach((element) => {
+    element.classList.add("reveal");
+  });
 
-  const updateScrollUI = () => {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("active");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    {
+      threshold: 0.12,
+    },
+  );
+
+  revealElements.forEach((element) => observer.observe(element));
+
+  // 4. Smooth Scrolling
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", function (e) {
+      const target = document.querySelector(this.getAttribute("href"));
+
+      if (target) {
+        e.preventDefault();
+
+        target.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }
+    });
+  });
+
+  // 5. Scroll Progress Bar
+  const progressBar = document.createElement("div");
+  progressBar.className = "scroll-progress";
+  document.body.appendChild(progressBar);
+
+  window.addEventListener("scroll", () => {
     const scrollable =
       document.documentElement.scrollHeight - window.innerHeight;
 
     const progress = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
 
-    if (progressBar) {
-      progressBar.style.width = `${progress}%`;
-    }
-
-    if (topButton) {
-      topButton.classList.toggle("show", window.scrollY > 350);
-    }
-  };
-
-  window.addEventListener("scroll", updateScrollUI, {
-    passive: true,
+    progressBar.style.width = progress + "%";
   });
 
-  updateScrollUI();
+  // 6. Back To Top Button
+  const topButton = document.createElement("button");
 
-  // 4. Back To Top Action
-  if (topButton) {
-    topButton.addEventListener("click", () => {
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
+  topButton.innerHTML = "↑";
+  topButton.className = "back-to-top";
+  topButton.setAttribute("aria-label", "Back to top");
+
+  document.body.appendChild(topButton);
+
+  window.addEventListener("scroll", () => {
+    topButton.classList.toggle("show", window.scrollY > 400);
+  });
+
+  topButton.addEventListener("click", () => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
     });
-  }
+  });
 
-  // 5. Automatic Copyright Year
-  const year = document.getElementById("current-year");
+  // 7. Portfolio Card Hover Effect
+  document.querySelectorAll(".book-cover").forEach((card) => {
+    card.addEventListener("mouseenter", () => {
+      card.classList.add("card-hover");
+    });
 
-  if (year) {
-    year.textContent = new Date().getFullYear();
-  }
+    card.addEventListener("mouseleave", () => {
+      card.classList.remove("card-hover");
+    });
+  });
 
-  // 6. Contact Form Validation
-  const form = document.querySelector(".contact-form");
+  // 8. Contact Form Validation
+  const contactForm = document.querySelector(".footer form");
 
-  if (form) {
-    form.addEventListener("submit", (event) => {
-      const name = form.elements.name.value.trim();
-
-      const email = form.elements.email.value.trim();
-
-      const message = form.elements.message.value.trim();
+  if (contactForm) {
+    contactForm.addEventListener("submit", (e) => {
+      const name = contactForm.querySelector('[name="name"]').value.trim();
+      const email = contactForm.querySelector('[name="email"]').value.trim();
+      const message = contactForm
+        .querySelector('[name="message"]')
+        .value.trim();
 
       if (!name || !email || !message) {
-        event.preventDefault();
-
-        alert("Please complete all fields before submitting.");
-
+        e.preventDefault();
+        alert("Please fill in all fields.");
         return;
       }
 
       const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
       if (!emailPattern.test(email)) {
-        event.preventDefault();
-
+        e.preventDefault();
         alert("Please enter a valid email address.");
+        return;
       }
+
+      alert("Thank you! Your message is ready to send.");
+    });
+  }
+
+  // 9. Button Click Animation
+  document.querySelectorAll(".orange").forEach((button) => {
+    button.addEventListener("click", () => {
+      button.classList.add("clicked");
+
+      setTimeout(() => {
+        button.classList.remove("clicked");
+      }, 250);
+    });
+  });
+
+  // 10. Profile Image Animation
+  const profileImage = document.querySelector(".banner-image img");
+
+  if (profileImage) {
+    profileImage.addEventListener("mouseenter", () => {
+      profileImage.classList.add("image-hover");
+    });
+
+    profileImage.addEventListener("mouseleave", () => {
+      profileImage.classList.remove("image-hover");
     });
   }
 });
