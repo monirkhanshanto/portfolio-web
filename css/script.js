@@ -1,14 +1,23 @@
 document.addEventListener("DOMContentLoaded", () => {
+  // EmailJS Initialization
+  emailjs.init({
+    publicKey: "WWDWm_Ap48YM1AiGY",
+  });
+
   // 1. Navbar Scroll Effect
   const navbar = document.querySelector(".mary");
 
-  window.addEventListener("scroll", () => {
-    if (window.scrollY > 50) {
-      navbar.classList.add("scrolled");
-    } else {
-      navbar.classList.remove("scrolled");
-    }
-  });
+  if (navbar) {
+    const updateNavbar = () => {
+      navbar.classList.toggle("scrolled", window.scrollY > 50);
+    };
+
+    window.addEventListener("scroll", updateNavbar, {
+      passive: true,
+    });
+
+    updateNavbar();
+  }
 
   // 2. Typing Animation
   const typingText = document.querySelector(
@@ -65,21 +74,29 @@ document.addEventListener("DOMContentLoaded", () => {
     element.classList.add("reveal");
   });
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("active");
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    {
-      threshold: 0.12,
-    },
-  );
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("active");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.12,
+      },
+    );
 
-  revealElements.forEach((element) => observer.observe(element));
+    revealElements.forEach((element) => {
+      observer.observe(element);
+    });
+  } else {
+    revealElements.forEach((element) => {
+      element.classList.add("active");
+    });
+  }
 
   // 4. Smooth Scrolling
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
@@ -99,17 +116,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 5. Scroll Progress Bar
   const progressBar = document.createElement("div");
+
   progressBar.className = "scroll-progress";
+
   document.body.appendChild(progressBar);
 
-  window.addEventListener("scroll", () => {
+  const updateScrollProgress = () => {
     const scrollable =
       document.documentElement.scrollHeight - window.innerHeight;
 
     const progress = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
 
-    progressBar.style.width = progress + "%";
+    progressBar.style.width = `${progress}%`;
+  };
+
+  window.addEventListener("scroll", updateScrollProgress, {
+    passive: true,
   });
+
+  updateScrollProgress();
 
   // 6. Back To Top Button
   const topButton = document.createElement("button");
@@ -117,12 +142,19 @@ document.addEventListener("DOMContentLoaded", () => {
   topButton.innerHTML = "↑";
   topButton.className = "back-to-top";
   topButton.setAttribute("aria-label", "Back to top");
+  topButton.type = "button";
 
   document.body.appendChild(topButton);
 
-  window.addEventListener("scroll", () => {
+  const updateTopButton = () => {
     topButton.classList.toggle("show", window.scrollY > 400);
+  };
+
+  window.addEventListener("scroll", updateTopButton, {
+    passive: true,
   });
+
+  updateTopButton();
 
   topButton.addEventListener("click", () => {
     window.scrollTo({
@@ -142,19 +174,24 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 8. Contact Form Validation
-  const contactForm = document.querySelector(".footer form");
+  // 8. EmailJS Contact Form
+  const contactForm = document.querySelector("#contact-form");
 
   if (contactForm) {
-    contactForm.addEventListener("submit", (e) => {
-      const name = contactForm.querySelector('[name="name"]').value.trim();
-      const email = contactForm.querySelector('[name="email"]').value.trim();
-      const message = contactForm
-        .querySelector('[name="message"]')
-        .value.trim();
+    const submitButton = contactForm.querySelector('input[type="submit"]');
+
+    const formStatus = document.getElementById("form-status");
+
+    contactForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const name = contactForm.elements.from_name.value.trim();
+
+      const email = contactForm.elements.from_email.value.trim();
+
+      const message = contactForm.elements.message.value.trim();
 
       if (!name || !email || !message) {
-        e.preventDefault();
         alert("Please fill in all fields.");
         return;
       }
@@ -162,12 +199,59 @@ document.addEventListener("DOMContentLoaded", () => {
       const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
       if (!emailPattern.test(email)) {
-        e.preventDefault();
         alert("Please enter a valid email address.");
         return;
       }
 
-      alert("Thank you! Your message is ready to send.");
+      if (!window.emailjs) {
+        formStatus.textContent =
+          "Email service is unavailable. Please try again later.";
+
+        formStatus.style.color = "red";
+        return;
+      }
+
+      const originalText = submitButton ? submitButton.value : "Submit";
+
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.value = "Sending...";
+      }
+
+      if (formStatus) {
+        formStatus.textContent = "";
+      }
+
+      try {
+        await emailjs.sendForm(
+          "service_0r5j05h",
+          "template_2v0gvvk",
+          contactForm,
+        );
+
+        if (formStatus) {
+          formStatus.textContent =
+            "Thank you! Your message has been sent successfully.";
+
+          formStatus.style.color = "green";
+        }
+
+        contactForm.reset();
+      } catch (error) {
+        console.error("EmailJS Error:", error);
+
+        if (formStatus) {
+          formStatus.textContent =
+            "Message could not be sent. Please try again.";
+
+          formStatus.style.color = "red";
+        }
+      } finally {
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.value = originalText;
+        }
+      }
     });
   }
 

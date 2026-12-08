@@ -1,3 +1,8 @@
+
+/* ==============================
+   Global Styles
+============================== */
+
 * {
   margin: 0;
   padding: 0;
@@ -8,24 +13,38 @@ span {
   color: rgb(236, 98, 12);
 }
 
-/* Header */
+/* ==============================
+   Header
+============================== */
+
 .header {
   background-image:
-    url("../image/developer.png"), url("../image/header-bg-2.png");
+    url("../image/developer.png"),
+    url("../image/header-bg-2.png");
+
   background-position:
     top left,
     bottom right;
+
   background-repeat: no-repeat;
   background-color: rgb(244, 240, 244);
   min-height: 100vh;
 }
 
-/* Navigation */
+/* ==============================
+   Navigation
+============================== */
+
 .mary {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 20px 120px;
+
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  transition: all 0.3s ease;
 }
 
 .mary h3 {
@@ -45,7 +64,16 @@ nav ul li a {
   font-size: 18px;
 }
 
-/* Common Button */
+.mary.scrolled {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* ==============================
+   Common Button
+============================== */
+
 .orange {
   display: inline-block;
   background-color: orange;
@@ -57,6 +85,7 @@ nav ul li a {
   padding: 12px 22px;
   text-decoration: none;
   cursor: pointer;
+  transition: all 0.3s ease;
 }
 
 nav ul li a.orange {
@@ -65,9 +94,18 @@ nav ul li a.orange {
 
 .orange:hover {
   background-color: rgb(215, 166, 135);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(236, 98, 12, 0.25);
 }
 
-/* Banner */
+.orange.clicked {
+  transform: scale(0.95);
+}
+
+/* ==============================
+   Banner
+============================== */
+
 .monir {
   display: flex;
   justify-content: space-between;
@@ -98,6 +136,13 @@ nav ul li a.orange {
   margin-bottom: 25px;
 }
 
+.banner-content h4:nth-of-type(2) {
+  color: #ec620c;
+  min-height: 38px;
+}
+
+/* Banner Buttons */
+
 .buttons {
   display: flex;
   gap: 15px;
@@ -105,15 +150,26 @@ nav ul li a.orange {
   align-items: center;
 }
 
-/* Profile Image */
+/* ==============================
+   Profile Image
+============================== */
+
 .banner-image img {
   display: block;
   width: 100%;
   max-width: 600px;
   height: auto;
+  transition: transform 0.5s ease;
 }
 
-/* About */
+.banner-image img.image-hover {
+  transform: scale(1.03);
+}
+
+/* ==============================
+   About Section
+============================== */
+
 .about-me {
   text-align: center;
   margin: 50px;
@@ -139,7 +195,10 @@ nav ul li a.orange {
   background-color: rgb(244, 240, 244);
 }
 
-/* What I do */
+/* ==============================
+   What I Do
+============================== */
+
 .what {
   text-align: center;
   padding: 50px;
@@ -150,7 +209,10 @@ nav ul li a.orange {
   line-height: 1.7;
 }
 
-/* Skills */
+/* ==============================
+   Skills / Portfolio
+============================== */
+
 .skills {
   display: flex;
   justify-content: space-around;
@@ -169,9 +231,21 @@ nav ul li a.orange {
   padding: 25px 20px;
   background-color: rgb(252, 252, 252);
   text-align: justify;
+
+  transition: all 0.4s ease;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
 }
 
-/* Resume */
+.book-cover.card-hover {
+  transform: translateY(-10px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+}
+
+/* ==============================
+   Resume
+============================== */
+
 .resume {
   text-align: center;
   padding: 40px 20px 0;
@@ -207,7 +281,10 @@ nav ul li a.orange {
   padding: 40px 0;
 }
 
-/* Footer */
+/* ==============================
+   Footer
+============================== */
+
 .footer {
   display: flex;
   justify-content: space-around;
@@ -231,6 +308,8 @@ nav ul li a.orange {
   height: 32px;
   margin-right: 10px;
 }
+
+/* Contact Form */
 
 .footer form {
   display: flex;
@@ -263,12 +342,108 @@ nav ul li a.orange {
   background-color: rgb(215, 166, 135);
 }
 
-/* Responsive Design */
+.footer input[type="submit"]:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Contact Form Status */
+
+#form-status {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: 14px;
+}
+
+/* ==============================
+   Scroll Reveal Animation
+============================== */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+
+.reveal.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==============================
+   Scroll Progress Bar
+============================== */
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  width: 0;
+
+  background: linear-gradient(90deg, #ec620c, #ffb347);
+
+  z-index: 9999;
+  transition: width 0.1s linear;
+}
+
+/* ==============================
+   Back To Top
+============================== */
+
+.back-to-top {
+  position: fixed;
+  right: 25px;
+  bottom: 25px;
+
+  width: 48px;
+  height: 48px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: #ec620c;
+  color: white;
+
+  font-size: 26px;
+  cursor: pointer;
+
+  opacity: 0;
+  visibility: hidden;
+
+  transform: translateY(20px);
+  transition: all 0.3s ease;
+
+  z-index: 999;
+
+  box-shadow: 0 5px 20px rgba(236, 98, 12, 0.3);
+}
+
+.back-to-top.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.back-to-top:hover {
+  background: #222;
+  transform: translateY(-5px);
+}
+
+/* ==============================
+   Responsive Design
+============================== */
+
 @media (max-width: 768px) {
+
   .mary {
     padding: 20px;
     flex-direction: column;
     gap: 20px;
+    position: relative;
   }
 
   .monir {
@@ -320,125 +495,6 @@ nav ul li a.orange {
     flex-direction: column;
     padding: 30px 20px;
   }
-}
-/* Navbar Scroll Effect */
-.mary {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  transition: all 0.3s ease;
-}
-
-.mary.scrolled {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-}
-
-/* Typing Animation */
-.banner-content h4:nth-of-type(2) {
-  color: #ec620c;
-  min-height: 38px;
-}
-
-/* Scroll Reveal */
-.reveal {
-  opacity: 0;
-  transform: translateY(40px);
-  transition:
-    opacity 0.8s ease,
-    transform 0.8s ease;
-}
-
-.reveal.active {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Portfolio Card Hover */
-.book-cover {
-  transition: all 0.4s ease;
-  border-radius: 12px;
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
-}
-
-.book-cover.card-hover {
-  transform: translateY(-10px);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
-}
-
-/* Scroll Progress */
-.scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 4px;
-  width: 0;
-  background: linear-gradient(90deg, #ec620c, #ffb347);
-  z-index: 9999;
-  transition: width 0.1s linear;
-}
-
-/* Back To Top */
-.back-to-top {
-  position: fixed;
-  right: 25px;
-  bottom: 25px;
-  width: 48px;
-  height: 48px;
-  border: none;
-  border-radius: 50%;
-  background: #ec620c;
-  color: white;
-  font-size: 26px;
-  cursor: pointer;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(20px);
-  transition: all 0.3s ease;
-  z-index: 999;
-  box-shadow: 0 5px 20px rgba(236, 98, 12, 0.3);
-}
-
-.back-to-top.show {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-
-.back-to-top:hover {
-  background: #222;
-  transform: translateY(-5px);
-}
-
-/* Button Animation */
-.orange {
-  transition: all 0.3s ease;
-}
-
-.orange:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(236, 98, 12, 0.25);
-}
-
-.orange.clicked {
-  transform: scale(0.95);
-}
-
-/* Profile Image Animation */
-.banner-image img {
-  transition: transform 0.5s ease;
-}
-
-.banner-image img.image-hover {
-  transform: scale(1.03);
-}
-
-/* Mobile Adjustment */
-@media (max-width: 768px) {
-  .mary {
-    position: relative;
-  }
 
   .back-to-top {
     width: 42px;
@@ -448,8 +504,12 @@ nav ul li a.orange {
   }
 }
 
-/* Accessibility */
+/* ==============================
+   Accessibility
+============================== */
+
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -457,4 +517,5 @@ nav ul li a.orange {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+
 }
